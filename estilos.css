@@ -148,6 +148,15 @@ button:disabled {
   transform: none;
 }
 
+/* Solo en las pantallas de nivel: cuando el marcador está oculto (portada, índice), no hay micrófono */
+.boton-voz {
+  display: none;
+}
+
+.marco:has(.hud:not([hidden])) .boton-voz {
+  display: grid;
+}
+
 .boton-voz[aria-pressed="true"] {
   outline: 3px solid #5bc04a;
   outline-offset: 2px;

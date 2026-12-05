@@ -14,11 +14,14 @@
 (function () {
   const Reconocimiento = window.SpeechRecognition || window.webkitSpeechRecognition;
   const TIEMPO_MAX_SALTO = 1.5; // segundos: si no aterriza antes, se suelta la tecla de salto
-  const TIEMPO_CAMINAR = 0.6; // segundos que se pulsa la derecha con cada "camina"
+  const DISTANCIA_CAMINAR = 50; // píxeles que avanza cada "camina"
+  const TIEMPO_MAX_CAMINAR = 1.5; // segundos: por si se queda parado contra un muro
 
   const estado = {
     activa: false, // el micrófono está escuchando
-    caminaRestante: 0, // segundos de derecha que quedan por el último "camina"
+    caminando: false, // avanzando el tramo de un "camina"
+    x0: 0, // posición de la jugadora al empezar el "camina"
+    tiempoCaminando: 0,
     saltoAdelante: false,
     enSalto: false,
     tiempoSalto: 0,
@@ -107,20 +110,33 @@
     } else if (/\bsalta\b/.test(t)) {
       if (saltar(false)) mostrar(`Oído: ${texto}`);
     } else if (/\bcamina\b/.test(t)) {
-      estado.caminaRestante = TIEMPO_CAMINAR; // pulsa la derecha un momento y para solo
+      if (Juego.estado === "jugando" && Juego.jugadora) {
+        estado.caminando = true;
+        estado.x0 = Juego.jugadora.x;
+        estado.tiempoCaminando = 0;
+      }
       mostrar(`Oído: ${texto}`);
     } else if (/\bpara\b/.test(t)) {
-      estado.caminaRestante = 0;
+      estado.caminando = false;
       estado.saltoAdelante = false;
       mostrar(`Oído: ${texto}`);
     }
   }
 
-  // Mientras dura un "camina" (o un salto adelante), la derecha queda pulsada en cada fotograma
+  // Mientras avanza un "camina" (o un salto adelante), la derecha queda pulsada en cada fotograma
   Juego.al("fotograma", (dt) => {
     const jugando = Juego.estado === "jugando";
-    if (estado.caminaRestante > 0) estado.caminaRestante = Math.max(0, estado.caminaRestante - dt);
-    fijarDerecha(jugando && (estado.caminaRestante > 0 || estado.saltoAdelante));
+    if (estado.caminando) {
+      estado.tiempoCaminando += dt;
+      const j = Juego.jugadora;
+      const recorrido = j.x - estado.x0;
+      // Lo que todavía avanzaría por inercia al soltar la derecha (frenado del motor)
+      const inercia = (j.vx * j.vx) / (2 * Juego.ajustes.friccion);
+      if (recorrido + inercia >= DISTANCIA_CAMINAR || estado.tiempoCaminando > TIEMPO_MAX_CAMINAR) {
+        estado.caminando = false; // suelta la derecha: la inercia lleva el resto de la distancia
+      }
+    }
+    fijarDerecha(jugando && (estado.caminando || estado.saltoAdelante));
     if (estado.enSalto && jugando) {
       fijarEspacio(true);
       estado.tiempoSalto += dt;
@@ -129,11 +145,11 @@
   });
   Juego.al("aterrizar", terminarSalto);
   Juego.al("muerte", () => {
-    estado.caminaRestante = 0;
+    estado.caminando = false;
     terminarSalto();
   });
   Juego.al("nivel", () => {
-    estado.caminaRestante = 0;
+    estado.caminando = false;
     terminarSalto();
   });
 
