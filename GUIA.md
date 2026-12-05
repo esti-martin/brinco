@@ -103,6 +103,23 @@ Juego.al("meta", (nivel) => {});
 Juego.al("fotograma", (dt) => {}); // cada fotograma mientras se juega
 ```
 
+## Un fondo propio
+
+Por defecto, el fondo son montes. Un nivel puede dibujar el suyo con `fondo`:
+se llama en cada fotograma, antes de dibujar el mapa, y recibe el canvas y el
+motor (`J.camara` para hacer paralaje).
+
+```js
+Juego.registrarNivel({
+  nombre: "Mi nivel",
+  fondo(ctx, J) {
+    ctx.fillStyle = "#FFD23F";
+    ctx.fillRect(0, 0, J.ANCHO, J.ALTO);
+  },
+  mapa: [ /* ... */ ],
+});
+```
+
 ## Probar solo vuestro nivel
 
 Abrid `index.html#nivel=3` para saltar directamente al nivel 3 (contando el
