@@ -25,8 +25,8 @@
     saltoAdelante: false,
     enSalto: false,
     tiempoSalto: 0,
-    pulsaDerecha: false, // la derecha la estamos pulsando nosotros, no el teclado
-    pulsaEspacio: false,
+    direccion: 1, // 1 = derecha, -1 = izquierda (para "camina" y "camina atrás")
+    pulsadas: new Set(), // teclas que estamos pulsando nosotros, no el teclado
   };
 
   const boton = document.getElementById("boton-voz");
@@ -52,24 +52,20 @@
 
   // --- Pulsar teclas por la voz -----------------------------------------------------
 
-  function fijarDerecha(on) {
+  // Pulsa (on) o suelta una tecla del motor, solo si la pulsamos nosotros
+  function fijarTecla(codigo, on) {
     if (on) {
-      Juego.teclas.ArrowRight = true;
-      estado.pulsaDerecha = true;
-    } else if (estado.pulsaDerecha) {
-      Juego.teclas.ArrowRight = false;
-      estado.pulsaDerecha = false;
+      Juego.teclas[codigo] = true;
+      estado.pulsadas.add(codigo);
+    } else if (estado.pulsadas.has(codigo)) {
+      Juego.teclas[codigo] = false;
+      estado.pulsadas.delete(codigo);
     }
   }
 
+  // Mantener el salto da la altura completa
   function fijarEspacio(on) {
-    if (on) {
-      Juego.teclas.Space = true; // mantener el salto da la altura completa
-      estado.pulsaEspacio = true;
-    } else if (estado.pulsaEspacio) {
-      Juego.teclas.Space = false;
-      estado.pulsaEspacio = false;
-    }
+    fijarTecla("Space", on);
   }
 
   function terminarSalto() {
@@ -109,9 +105,11 @@
       if (saltar(true)) mostrar(`Oído: ${texto}`);
     } else if (/\bsalta\b/.test(t)) {
       if (saltar(false)) mostrar(`Oído: ${texto}`);
-    } else if (/\bcamina\b/.test(t)) {
+    } else if (/\bcamina atras\b/.test(t) || /\bcamina\b/.test(t)) {
+      const atras = /\bcamina atras\b/.test(t);
       if (Juego.estado === "jugando" && Juego.jugadora) {
         estado.caminando = true;
+        estado.direccion = atras ? -1 : 1;
         estado.x0 = Juego.jugadora.x;
         estado.tiempoCaminando = 0;
       }
@@ -129,14 +127,16 @@
     if (estado.caminando) {
       estado.tiempoCaminando += dt;
       const j = Juego.jugadora;
-      const recorrido = j.x - estado.x0;
-      // Lo que todavía avanzaría por inercia al soltar la derecha (frenado del motor)
+      const recorrido = (j.x - estado.x0) * estado.direccion;
+      // Lo que todavía avanzaría por inercia al soltar la tecla (frenado del motor)
       const inercia = (j.vx * j.vx) / (2 * Juego.ajustes.friccion);
       if (recorrido + inercia >= DISTANCIA_CAMINAR || estado.tiempoCaminando > TIEMPO_MAX_CAMINAR) {
-        estado.caminando = false; // suelta la derecha: la inercia lleva el resto de la distancia
+        estado.caminando = false; // suelta la tecla: la inercia lleva el resto de la distancia
       }
     }
-    fijarDerecha(jugando && (estado.caminando || estado.saltoAdelante));
+    const dir = estado.caminando ? estado.direccion : estado.saltoAdelante ? 1 : 0;
+    fijarTecla("ArrowRight", jugando && dir === 1);
+    fijarTecla("ArrowLeft", jugando && dir === -1);
     if (estado.enSalto && jugando) {
       fijarEspacio(true);
       estado.tiempoSalto += dt;
