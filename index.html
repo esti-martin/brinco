@@ -27,6 +27,36 @@
         <p class="ayuda">← → o A D para moverte · Espacio para saltar · R para reintentar · Esc para pausar</p>
       </section>
 
+      <button type="button" id="boton-voz" class="boton-voz" aria-pressed="false" aria-label="Control por voz: explicación y activación" title="Control por voz">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+          <rect x="9" y="2" width="6" height="12" rx="3" fill="#FFFFFF"/>
+          <path d="M5 11a7 7 0 0 0 14 0M12 18v4M8.5 22h7" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <p id="voz-subtitulo" class="voz-subtitulo" aria-live="polite"></p>
+
+      <div id="modal-voz" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-voz-titulo" hidden>
+        <div class="modal-caja">
+          <h2 id="modal-voz-titulo">Control por voz</h2>
+          <p id="modal-voz-intro">El micrófono está apagado hasta que pulses <b>Aceptar</b>. Entonces, el navegador te pedirá permiso para usarlo y empezará a escuchar. Di cada orden con claridad y en español.</p>
+          <p id="modal-voz-estado" hidden>El micrófono está <b>activo</b> y escuchando. Puedes apagarlo aquí; el teclado seguirá funcionando.</p>
+          <ul class="comandos">
+            <li><b>Camina</b>: avanza un poco a la derecha y se para solo.</li>
+            <li><b>Camina atrás</b>: avanza un poco a la izquierda y se para solo.</li>
+            <li><b>Para</b>: detiene el movimiento que esté haciendo.</li>
+            <li><b>Salta</b>: salta hacia arriba. Solo se salta desde el suelo.</li>
+            <li><b>Salta adelante</b>: salta hacia arriba y avanza a la derecha mientras está en el aire.</li>
+          </ul>
+          <p>El teclado funciona en todo momento. Esc cierra esta ventana sin activar la voz.</p>
+          <div class="modal-botones">
+            <button type="button" id="boton-voz-cancelar" class="secundario">Cancelar</button>
+            <button type="button" id="boton-voz-apagar" class="secundario" hidden>Apagar micrófono</button>
+            <button type="button" id="boton-voz-aceptar">Aceptar</button>
+          </div>
+        </div>
+      </div>
+
       <section id="pantalla-indice" class="pantalla" hidden>
         <h2>Índice de niveles</h2>
         <ol id="lista-indice" class="indice"></ol>
@@ -54,6 +84,7 @@
     <!-- 1. El motor -->
     <script src="motor/motor.js"></script>
     <script src="motor/elementos.js"></script>
+    <script src="motor/voz.js"></script>
 
     <!-- 2. Las mecánicas: un archivo por mecánica en mecanicas/. Añade aquí la tuya. -->
     <script src="mecanicas/trampolin.js"></script>

@@ -128,6 +128,113 @@ button:disabled {
   box-shadow: 0 4px 0 #b8323a;
 }
 
+/* El micrófono, arriba a la derecha. El marcador deja hueco para él. */
+.boton-voz {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 15; /* por encima de todas las pantallas, pero debajo de la ventana (20) */
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 12px;
+  background: rgba(27, 31, 59, 0.75);
+  box-shadow: none;
+}
+
+.boton-voz:active {
+  transform: none;
+}
+
+/* Solo en las pantallas de nivel: cuando el marcador está oculto (portada, índice), no hay micrófono */
+.boton-voz {
+  display: none;
+}
+
+.marco:has(.hud:not([hidden])) .boton-voz {
+  display: grid;
+}
+
+.boton-voz[aria-pressed="true"] {
+  outline: 3px solid #5bc04a;
+  outline-offset: 2px;
+}
+
+.hud {
+  right: 72px;
+}
+
+.voz-subtitulo {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 10px;
+  background: rgba(27, 31, 59, 0.8);
+  font-size: 18px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.voz-subtitulo:empty {
+  display: none;
+}
+
+.modal {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  border-radius: 16px;
+  background: rgba(10, 12, 28, 0.7);
+}
+
+.modal[hidden] {
+  display: none;
+}
+
+.modal-caja {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 560px;
+  padding: 24px;
+  border-radius: 16px;
+  background: #2a2f55;
+  text-align: left;
+  font-size: 18px;
+}
+
+.modal-caja h2 {
+  font-size: 32px;
+  text-align: center;
+}
+
+.comandos {
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.6;
+}
+
+.modal-botones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.modal-botones button {
+  font-size: 20px;
+  padding: 10px 24px;
+}
+
 .icono {
   width: 1em;
   height: 1em;
