@@ -591,6 +591,10 @@
 
   let estadoAntesDelIndice = "titulo";
 
+  // Candado blanco para los niveles bloqueados (dibujo fijo, no viene de datos)
+  const ICONO_CANDADO =
+    '<svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="#FFFFFF"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#FFFFFF" stroke-width="2.5"/></svg>';
+
   // Abre el índice. Los niveles nuevos aparecen solos, porque se leen de Juego.niveles.
   Juego.abrirIndice = function () {
     if (Juego.estado === "indice") return;
@@ -606,7 +610,7 @@
         boton.textContent = `${i + 1}. ${nivel.nombre}`;
         boton.addEventListener("click", () => Juego.elegirNivel(i));
       } else {
-        boton.textContent = `${i + 1}. Bloqueado`;
+        boton.innerHTML = ICONO_CANDADO + ` ${i + 1}. Bloqueado`;
         boton.disabled = true;
       }
       li.appendChild(boton);
