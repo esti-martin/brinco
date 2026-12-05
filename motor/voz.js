@@ -34,6 +34,9 @@
   const modal = document.getElementById("modal-voz");
   const botonAceptar = document.getElementById("boton-voz-aceptar");
   const botonCancelar = document.getElementById("boton-voz-cancelar");
+  const botonApagar = document.getElementById("boton-voz-apagar");
+  const textoIntro = document.getElementById("modal-voz-intro");
+  const textoEstado = document.getElementById("modal-voz-estado");
   let estabaJugando = false;
   let reco = null;
   let temporizadorSubtitulo = null;
@@ -162,6 +165,7 @@
     reco.continuous = true;
     reco.interimResults = false;
     reco.onresult = (e) => {
+      if (!estado.activa) return; // ya apagado: se ignora lo que quede por llegar
       for (let i = e.resultIndex; i < e.results.length; i++) {
         if (e.results[i].isFinal) ejecutar(e.results[i][0].transcript);
       }
@@ -174,6 +178,7 @@
       if (e.error === "not-allowed" || e.error === "service-not-allowed") {
         estado.activa = false;
         actualizarBoton();
+        if (!modal.hidden) mostrarEstadoVentana();
         mostrar("El micrófono no está permitido. Puedes seguir con el teclado.");
       }
     };
@@ -194,8 +199,31 @@
   function abrirVentana() {
     estabaJugando = Juego.estado === "jugando";
     if (estabaJugando) Juego.pausar();
+    // Si el micro ya está activo, la ventana ofrece apagarlo en vez de activarlo
     modal.hidden = false;
-    botonAceptar.focus();
+    mostrarEstadoVentana();
+    (estado.activa ? botonApagar : botonAceptar).focus();
+  }
+
+  // Muestra la ventana según el micro esté activo o no
+  function mostrarEstadoVentana() {
+    const activa = estado.activa;
+    textoIntro.hidden = activa;
+    textoEstado.hidden = !activa;
+    botonAceptar.hidden = activa;
+    botonApagar.hidden = !activa;
+  }
+
+  function apagar() {
+    estado.activa = false;
+    try {
+      if (reco) reco.stop();
+    } catch (e) {
+      /* ya estaba parado */
+    }
+    actualizarBoton();
+    cerrarVentana();
+    mostrar("Micrófono apagado. El teclado sigue funcionando.");
   }
 
   function cerrarVentana() {
@@ -229,9 +257,11 @@
         return;
       }
       if (e.code === "Tab") {
-        // Mantener el foco dentro de la ventana
+        // Mantener el foco dentro de la ventana, entre los botones visibles
         e.preventDefault();
-        (document.activeElement === botonAceptar ? botonCancelar : botonAceptar).focus();
+        const botones = [...modal.querySelectorAll("button")].filter((b) => !b.hidden);
+        const i = botones.indexOf(document.activeElement);
+        botones[(i + 1) % botones.length].focus();
         return;
       }
       if (e.code !== "Enter" && e.code !== "Space") e.stopImmediatePropagation();
@@ -242,6 +272,7 @@
   boton.addEventListener("click", abrirVentana);
   botonAceptar.addEventListener("click", aceptar);
   botonCancelar.addEventListener("click", cerrarVentana);
+  botonApagar.addEventListener("click", apagar);
   actualizarBoton();
 
   // Para probar desde la consola o el navegador sin micrófono
