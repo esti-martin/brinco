@@ -204,6 +204,9 @@
     if (Juego.estado !== "jugando") return;
     Juego.sonido("meta");
     Juego.emitir("meta", Juego.niveles[Juego.nivelActual]);
+    // Superar un nivel abre el siguiente en el índice
+    const abiertos = Math.min(Juego.niveles.length, Juego.nivelActual + 2);
+    if (abiertos > Juego.nivelesDesbloqueados()) guardarProgreso(abiertos);
     Juego.estado = Juego.nivelActual + 1 < Juego.niveles.length ? "nivelSuperado" : "fin";
     actualizarPantallas();
   };
@@ -518,11 +521,17 @@
   }
 
   function actualizarPantallas() {
-    const pantallas = { titulo: "pantalla-titulo", pausa: "pantalla-pausa", nivelSuperado: "pantalla-nivel", fin: "pantalla-fin" };
+    const pantallas = {
+      titulo: "pantalla-titulo",
+      pausa: "pantalla-pausa",
+      nivelSuperado: "pantalla-nivel",
+      fin: "pantalla-fin",
+      indice: "pantalla-indice",
+    };
     Object.entries(pantallas).forEach(([estado, id]) => {
       document.getElementById(id).hidden = Juego.estado !== estado;
     });
-    document.getElementById("hud").hidden = Juego.estado === "titulo";
+    document.getElementById("hud").hidden = Juego.estado === "titulo" || Juego.estado === "indice";
     if (Juego.estado === "nivelSuperado") {
       document.getElementById("nivel-superado-nombre").textContent = Juego.niveles[Juego.nivelActual].nombre;
       document.getElementById("nivel-siguiente-nombre").textContent = Juego.niveles[Juego.nivelActual + 1].nombre;
@@ -551,9 +560,72 @@
       }
     } else if (Juego.estado === "pausa" && (e.code === "Escape" || e.code === "KeyP")) {
       Juego.continuar();
+    } else if (Juego.estado === "indice" && e.code === "Escape") {
+      Juego.volverDelIndice();
     }
   });
   addEventListener("keyup", (e) => (Juego.teclas[e.code] = false));
+
+  // --- Progreso e índice de niveles -----------------------------------------------
+
+  const CLAVE_PROGRESO = "brinco.nivelesAbiertos";
+
+  // Cuántos niveles están abiertos: siempre al menos el primero
+  Juego.nivelesDesbloqueados = function () {
+    let guardados = 1;
+    try {
+      guardados = parseInt(localStorage.getItem(CLAVE_PROGRESO), 10) || 1;
+    } catch (e) {
+      /* sin almacenamiento, solo el primero */
+    }
+    return Math.max(1, Math.min(Juego.niveles.length, guardados));
+  };
+
+  function guardarProgreso(cantidad) {
+    try {
+      localStorage.setItem(CLAVE_PROGRESO, String(cantidad));
+    } catch (e) {
+      /* sin almacenamiento, el progreso dura lo que la pestaña */
+    }
+  }
+
+  let estadoAntesDelIndice = "titulo";
+
+  // Abre el índice. Los niveles nuevos aparecen solos, porque se leen de Juego.niveles.
+  Juego.abrirIndice = function () {
+    if (Juego.estado === "indice") return;
+    estadoAntesDelIndice = Juego.estado;
+    const lista = document.getElementById("lista-indice");
+    lista.textContent = "";
+    const abiertos = Juego.nivelesDesbloqueados();
+    Juego.niveles.forEach((nivel, i) => {
+      const li = document.createElement("li");
+      const boton = document.createElement("button");
+      boton.type = "button";
+      if (i < abiertos) {
+        boton.textContent = `${i + 1}. ${nivel.nombre}`;
+        boton.addEventListener("click", () => Juego.elegirNivel(i));
+      } else {
+        boton.textContent = `${i + 1}. Bloqueado`;
+        boton.disabled = true;
+      }
+      li.appendChild(boton);
+      lista.appendChild(li);
+    });
+    Juego.estado = "indice";
+    actualizarPantallas();
+  };
+
+  Juego.elegirNivel = function (indice) {
+    cargarNivel(indice);
+  };
+
+  // Vuelve a donde estabas: a la pausa o al juego si venías de jugar, o al título
+  Juego.volverDelIndice = function () {
+    Juego.estado = estadoAntesDelIndice === "jugando" || estadoAntesDelIndice === "pausa" ? estadoAntesDelIndice : "titulo";
+    actualizarPantallas();
+    if (Juego.estado === "jugando") lienzo.focus();
+  };
 
   // --- Botones de las pantallas ------------------------------------------------------
 
@@ -577,6 +649,9 @@
     document.getElementById("boton-siguiente").addEventListener("click", Juego.siguienteNivel);
     document.getElementById("boton-continuar").addEventListener("click", Juego.continuar);
     document.getElementById("boton-otra").addEventListener("click", Juego.empezar);
+    document.getElementById("boton-indice").addEventListener("click", Juego.abrirIndice);
+    document.getElementById("boton-inicio").addEventListener("click", Juego.abrirIndice);
+    document.getElementById("boton-volver-indice").addEventListener("click", Juego.volverDelIndice);
     document.getElementById("lista-niveles").textContent = Juego.niveles.map((n) => n.nombre).join(" · ");
     if (Juego.niveles.length && location.hash.startsWith("#nivel=")) {
       cargarNivel(Math.min(Juego.niveles.length - 1, parseInt(location.hash.slice(7), 10) - 1));
