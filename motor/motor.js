@@ -139,6 +139,7 @@
     const nivel = Juego.niveles[indice];
     Juego.nivelActual = indice;
     Juego.tema = Object.assign({}, TEMA_BASE, nivel.tema || {});
+    Juego.fondo = nivel.fondo || null; // un nivel puede dibujar su propio fondo
     Juego.mapa = nivel.mapa.map((fila) => fila.split(""));
     Juego.cosas = [];
     let inicio = { x: 2, y: 2 };
@@ -398,6 +399,9 @@
     ctx.fillStyle = cielo;
     ctx.fillRect(0, 0, ANCHO, ALTO);
 
+    if (Juego.fondo) {
+      Juego.fondo(ctx, Juego);
+    } else {
     // Montes al fondo, que se mueven más despacio (paralaje)
     [0.2, 0.45].forEach((lento, i) => {
       ctx.fillStyle = tema.montes[i];
@@ -411,6 +415,7 @@
       ctx.lineTo(ANCHO, ALTO);
       ctx.fill();
     });
+    }
 
     if (!Juego.mapa.length) return;
     ctx.save();
