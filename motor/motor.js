@@ -642,6 +642,12 @@
   Juego.siguienteNivel = function () {
     cargarNivel(Juego.nivelActual + 1);
   };
+  // Pausa desde fuera del motor (por ejemplo, al abrir una ventana). Solo si se está jugando.
+  Juego.pausar = function () {
+    if (Juego.estado !== "jugando") return;
+    Juego.estado = "pausa";
+    actualizarPantallas();
+  };
   Juego.continuar = function () {
     Juego.estado = "jugando";
     actualizarPantallas();
