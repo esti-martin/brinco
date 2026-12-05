@@ -14,10 +14,11 @@
 (function () {
   const Reconocimiento = window.SpeechRecognition || window.webkitSpeechRecognition;
   const TIEMPO_MAX_SALTO = 1.5; // segundos: si no aterriza antes, se suelta la tecla de salto
+  const TIEMPO_CAMINAR = 0.6; // segundos que se pulsa la derecha con cada "camina"
 
   const estado = {
     activa: false, // el micrófono está escuchando
-    camina: false,
+    caminaRestante: 0, // segundos de derecha que quedan por el último "camina"
     saltoAdelante: false,
     enSalto: false,
     tiempoSalto: 0,
@@ -106,19 +107,20 @@
     } else if (/\bsalta\b/.test(t)) {
       if (saltar(false)) mostrar(`Oído: ${texto}`);
     } else if (/\bcamina\b/.test(t)) {
-      estado.camina = true;
+      estado.caminaRestante = TIEMPO_CAMINAR; // pulsa la derecha un momento y para solo
       mostrar(`Oído: ${texto}`);
     } else if (/\bpara\b/.test(t)) {
-      estado.camina = false;
+      estado.caminaRestante = 0;
       estado.saltoAdelante = false;
       mostrar(`Oído: ${texto}`);
     }
   }
 
-  // Mientras camina (o salta adelante), la derecha queda pulsada en cada fotograma
+  // Mientras dura un "camina" (o un salto adelante), la derecha queda pulsada en cada fotograma
   Juego.al("fotograma", (dt) => {
     const jugando = Juego.estado === "jugando";
-    fijarDerecha(jugando && (estado.camina || estado.saltoAdelante));
+    if (estado.caminaRestante > 0) estado.caminaRestante = Math.max(0, estado.caminaRestante - dt);
+    fijarDerecha(jugando && (estado.caminaRestante > 0 || estado.saltoAdelante));
     if (estado.enSalto && jugando) {
       fijarEspacio(true);
       estado.tiempoSalto += dt;
@@ -127,11 +129,11 @@
   });
   Juego.al("aterrizar", terminarSalto);
   Juego.al("muerte", () => {
-    estado.camina = false;
+    estado.caminaRestante = 0;
     terminarSalto();
   });
   Juego.al("nivel", () => {
-    estado.camina = false;
+    estado.caminaRestante = 0;
     terminarSalto();
   });
 

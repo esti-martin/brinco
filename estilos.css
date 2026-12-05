@@ -133,7 +133,7 @@ button:disabled {
   position: absolute;
   top: 12px;
   right: 12px;
-  z-index: 10;
+  z-index: 15; /* por encima de todas las pantallas, pero debajo de la ventana (20) */
   display: grid;
   place-items: center;
   width: 48px;
