@@ -120,6 +120,16 @@ Juego.registrarNivel({
 });
 ```
 
+## Índice de niveles
+
+Desde el título, "Índice de niveles" muestra todos los niveles. Al principio
+solo está abierto el primero; superar un nivel abre el siguiente. El progreso
+se guarda en el navegador (`localStorage`, clave `brinco.nivelesAbiertos`).
+
+Cada nivel que registréis aparece solo en el índice, en el orden de los scripts
+de `index.html`, y queda bloqueado hasta superar el anterior. No hace falta tocar
+nada más. Desde cualquier nivel, la casita de arriba a la izquierda vuelve al índice.
+
 ## Probar solo vuestro nivel
 
 Abrid `index.html#nivel=3` para saltar directamente al nivel 3 (contando el

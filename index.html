@@ -11,6 +11,7 @@
       <canvas id="lienzo" width="960" height="540" tabindex="0" aria-label="Pantalla del juego"></canvas>
 
       <div id="hud" class="hud" hidden>
+        <button type="button" id="boton-inicio" class="boton-inicio" aria-label="Ir al índice de niveles" title="Índice de niveles"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3 2 12h3v9h5v-6h4v6h5v-9h3z" fill="#FFFFFF"/></svg></button>
         <span>🗺️ <b id="hud-nivel"></b></span>
         <span>🪙 <b id="hud-monedas">0</b></span>
         <span>💀 <b id="hud-muertes">0</b></span>
@@ -22,7 +23,14 @@
         <p class="lema">El plataformas que ha construido toda la clase</p>
         <p class="niveles">Niveles: <span id="lista-niveles"></span></p>
         <button type="button" id="boton-empezar">Jugar</button>
+        <button type="button" id="boton-indice" class="secundario">Índice de niveles</button>
         <p class="ayuda">← → o A D para moverte · Espacio para saltar · R para reintentar · Esc para pausar</p>
+      </section>
+
+      <section id="pantalla-indice" class="pantalla" hidden>
+        <h2>Índice de niveles</h2>
+        <ol id="lista-indice" class="indice"></ol>
+        <button type="button" id="boton-volver-indice">Volver</button>
       </section>
 
       <section id="pantalla-pausa" class="pantalla" hidden>
