@@ -3,10 +3,11 @@
  *
  * Así se dibuja un nivel: cada letra es una casilla de 32 × 32 píxeles.
  *   @ inicio   # suelo   = rama o puente   ~ pantano   P pájaro
- *   A tronco   o moneda  C bandera de control   G meta   . aire
+ *   S seta (rebota alto)   A tronco   o moneda   C bandera de control   G meta   . aire
  *
- * Para llegar al otro lado hay un pantano demasiado largo para saltarlo. Hay que
- * subir por los dos árboles de cada lado, de rama en rama, y cruzar el puente que
+ * Al principio hay una pasarela con monedas: se llega con la seta. Luego, un pantano
+ * pequeño que se salta de un brinco y, después, un pantano demasiado largo para saltarlo.
+ * Hay que subir por los dos árboles de cada lado, de rama en rama, y cruzar el puente que
  * une sus copas. Los pájaros te matan si los tocas de lado; si caes encima de ellos, mueren.
  *
  * El fondo es un bosque de pinos: se dibuja con la opción `fondo` del nivel.
@@ -65,20 +66,24 @@ Juego.registrarNivel({
     capa(0.5, 110, 170, ALTO - 10, "#22573A", 7); // cerca, más oscuro
   },
 
+  // 17 filas: el suelo (fila 15) queda pegado al borde inferior de la pantalla
   mapa: [
-    dRelleno(37) + dRelleno(17) + dRelleno(46), // 0
-    dRelleno(37) + dRelleno(17) + dRelleno(46), // 1
-    dRelleno(42) + "o.o.o.o" + dRelleno(51), // 2
-    dRelleno(37) + "=".repeat(17) + dRelleno(46), // 3 · puente
-    dRelleno(37) + ".A" + dRelleno(13) + "A." + dRelleno(46), // 4
-    dRelleno(37) + ".A" + dRelleno(13) + "A." + dRelleno(10) + "P" + dRelleno(23) + "P" + dRelleno(11), // 5 · pájaros
-    dRelleno(37) + "===" + dRelleno(11) + "===" + dRelleno(46), // 6 · ramas
-    dRelleno(22) + "ooo" + dRelleno(12) + ".A" + dRelleno(13) + "A." + dRelleno(46), // 7
-    dRelleno(20) + "======" + dRelleno(11) + ".A" + dRelleno(13) + "A." + dRelleno(7) + "oo" + dRelleno(37), // 8
-    dRelleno(10) + "ooo" + dRelleno(24) + "===" + dRelleno(11) + "===" + dRelleno(6) + "====" + dRelleno(36), // 9
-    dRelleno(37) + ".A" + dRelleno(13) + "A." + dRelleno(20) + "ooo" + dRelleno(23), // 10
-    "..@" + dRelleno(34) + ".A" + dRelleno(13) + "A." + dRelleno(4) + "C" + dRelleno(36) + "G" + dRelleno(4), // 11
-    dRelleno(37) + "###" + "~".repeat(11) + "###" + "#".repeat(46), // 12 · suelo y pantano
-    "#".repeat(37) + "#".repeat(17) + "#".repeat(46), // 13
+    dRelleno(100), // 0
+    dRelleno(100), // 1
+    dRelleno(100), // 2
+    dRelleno(37) + dRelleno(17) + dRelleno(46), // 3
+    dRelleno(37) + dRelleno(17) + dRelleno(46), // 4
+    dRelleno(42) + "o.o.o.o" + dRelleno(51), // 5 · monedas sobre el puente
+    dRelleno(37) + "=".repeat(17) + dRelleno(46), // 6 · puente
+    dRelleno(37) + ".A" + dRelleno(13) + "A." + dRelleno(46), // 7
+    dRelleno(37) + ".A" + dRelleno(13) + "A." + dRelleno(10) + "P" + dRelleno(23) + "P" + dRelleno(11), // 8 · pájaros
+    dRelleno(37) + "===" + dRelleno(11) + "===" + dRelleno(46), // 9 · ramas
+    dRelleno(22) + "ooo" + dRelleno(12) + ".A" + dRelleno(13) + "A." + dRelleno(46), // 10
+    dRelleno(20) + "======" + dRelleno(11) + ".A" + dRelleno(13) + "A." + dRelleno(7) + "oo" + dRelleno(37), // 11 · pasarela con monedas
+    dRelleno(10) + "ooo" + dRelleno(24) + "===" + dRelleno(11) + "===" + dRelleno(6) + "====" + dRelleno(36), // 12
+    dRelleno(37) + ".A" + dRelleno(13) + "A." + dRelleno(20) + "ooo" + dRelleno(23), // 13
+    "..@" + dRelleno(20) + "S" + dRelleno(13) + ".A" + dRelleno(13) + "A." + dRelleno(4) + "C" + dRelleno(36) + "G" + dRelleno(4), // 14 · inicio y seta
+    "#".repeat(30) + "~~" + "#".repeat(5) + "###" + "~".repeat(11) + "###" + "#".repeat(46), // 15 · suelo y pantanos
+    "#".repeat(37) + "#".repeat(17) + "#".repeat(46), // 16
   ],
 });
